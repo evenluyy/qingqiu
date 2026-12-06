@@ -1,54 +1,90 @@
-name: Debug Serv00 Connection
+name: SGCC Electricity Daily
 
 on:
-  workflow_dispatch:  # 手动触发
+  schedule:
+    # UTC 00:10 = 北京时间 08:10
+    - cron: '10 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sgcc-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  debug-connection:
+  fetch:
     runs-on: ubuntu-latest
-    steps:
-      - name: Install sshpass
-        run: sudo apt-get update && sudo apt-get install -y sshpass
+    timeout-minutes: 30
 
-      - name: Debug Connection
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Restore data dir
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: sgcc-data-${{ github.run_id }}
+          restore-keys: sgcc-data-
+
+      - name: Write .env from secret
         env:
-          SSH_HOST: ${{ secrets.SERV00_HOST }}
-          SSH_USER: ${{ secrets.SERV00_USER }}
-          SSH_PASS: ${{ secrets.SSH_PASSWORD }}
+          SGCC_ENV: ${{ secrets.SGCC_ENV }}
         run: |
-          echo "=== 环境信息 ==="
-          echo "主机: $SSH_HOST"
-          echo "用户: $SSH_USER"
-          echo "密码长度: ${#SSH_PASS} 位"
-          
-          echo -e "\n=== 测试 DNS 解析 ==="
-          ping -c 2 $SSH_HOST || echo "⚠️ ping 失败（可能被禁，但不影响SSH）"
-          
-          echo -e "\n=== 测试端口连通性 (22) ==="
-          nc -zv -w 5 $SSH_HOST 22 && echo "✅ 端口22可连接"
-          
-          echo -e "\n=== 测试 SSH 连接 ==="
-          # 关键修复：显式设置 SSHPASS 环境变量
-          export SSHPASS="$SSH_PASS"
-          
-          # 测试简单命令
-          sshpass -e ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 ${SSH_USER}@${SSH_HOST} "echo 'SSH连接成功' && whoami"
-          
-          EXIT_CODE=$?
-          echo -e "\n=== 退出码: $EXIT_CODE ==="
-          
-          if [ $EXIT_CODE -eq 0 ]; then
-            echo "✅ SSH连接成功"
-          else
-            echo "❌ SSH连接失败"
-            echo "退出码 $EXIT_CODE 含义："
-            case $EXIT_CODE in
-              1) echo "  - 无效的命令行参数" ;;
-              2) echo "  - 连接问题或密码错误" ;;
-              3) echo "  - 公钥认证问题" ;;
-              4) echo "  - 主机密钥验证失败" ;;
-              5) echo "  - 密码错误" ;;
-              6) echo "  - 程序启动失败" ;;
-              *) echo "  - 未知错误" ;;
-            esac
+          if [ -z "$SGCC_ENV" ]; then
+            echo "::error::缺少 SGCC_ENV secret"; exit 1
           fi
+          mkdir -p data
+          # tr -d '\r' 防止 Windows 换行污染配置
+          printf '%s\n' "$SGCC_ENV" | tr -d '\r' > .env
+          chmod 600 .env
+          test -s .env
+
+      - name: Pull and start
+        run: |
+          docker compose pull --quiet
+          docker compose up -d
+          docker compose ps
+
+      - name: Wait for the daily job to finish
+        run: |
+          # 把你实际日志里"任务成功"的那句话填进来
+          OK_RE='任务完成|获取数据成功|推送成功'
+          ERR_RE='Traceback|登录失败|获取数据失败|ERROR'
+          for i in $(seq 1 60); do
+            logs=$(docker compose logs --no-color 2>&1 || true)
+            if echo "$logs" | grep -Eq "$ERR_RE"; then
+              echo "$logs" | tail -80
+              echo "::error::任务执行出错"
+              exit 1
+            fi
+            if echo "$logs" | grep -Eq "$OK_RE"; then
+              echo "任务已完成"
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' sgcc_electricity)" != "true" ]; then
+              echo "::error::容器已退出"
+              docker compose logs --tail=80
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::warning::20 分钟未检测到完成标记，请人工看日志"
+          docker compose logs --tail=80
+
+      - name: Dump logs
+        if: always()
+        run: docker compose logs --no-color --tail=200
+
+      - name: Down
+        if: always()
+        run: docker compose down
+
+      - name: Save data dir
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: sgcc-data-${{ github.run_id }}
