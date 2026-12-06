@@ -25,4 +25,6 @@ services:
       - ./data:/data
       - ./.env:/data/.env
       - ./scripts/notify.py:/app/scripts/notify.py
+      - ./scripts/data_fetcher.py:/app/scripts/data_fetcher.py
+      - ./scripts/env_manager.py:/app/scripts/env_manager.py
     init: true
