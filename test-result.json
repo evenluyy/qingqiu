@@ -1,9 +1,10 @@
 {
   "url": "https://www.95598.cn/osgweb/login",
-  "time": "2026/10/19 10:39:51",
-  "success": false,
-  "title": null,
-  "statusCode": null,
-  "error": "page.goto: Timeout 90000ms exceeded.\nCall log:\n  - navigating to \"https://www.95598.cn/osgweb/login\", waiting until \"domcontentloaded\"\n",
-  "screenshot": "screenshots/95598-login-2026-10-19T02-41-22-290Z.png"
+  "time": "2026/12/6 13:58:11",
+  "success": true,
+  "title": "95598智能互动网站-欢迎登录",
+  "statusCode": 200,
+  "error": null,
+  "screenshot": "screenshots/95598-login-2026-12-06T05-58-25-804Z.png",
+  "contentLength": 77443
 }
