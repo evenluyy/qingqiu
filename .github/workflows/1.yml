@@ -51,7 +51,7 @@ jobs:
       - name: Wait for the daily job to finish
         run: |
           # 把你实际日志里"任务成功"的那句话填进来
-          OK_RE='任务完成|获取数据成功|推送成功'
+          OK_RE='今日同步成功|浏览器已关闭|推送成功'
           ERR_RE='Traceback|登录失败|获取数据失败|ERROR'
           for i in $(seq 1 60); do
             logs=$(docker compose logs --no-color 2>&1 || true)
