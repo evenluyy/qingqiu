@@ -10,7 +10,12 @@ import requests
 
 
 def _balance_threshold() -> float:
-    return float(os.getenv("BALANCE", 10.0))
+    raw = (os.getenv("BALANCE", "10") or "10").strip()
+    try:
+        return float(raw)
+    except ValueError:
+        logging.warning("BALANCE=%s 不是数字，按 10 元处理", raw)
+        return 10.0
 
 
 def _env_truthy(name: str, default: str = "false") -> bool:
@@ -20,10 +25,14 @@ def _env_truthy(name: str, default: str = "false") -> bool:
     )
 
 
-def _should_notify(balance: float) -> bool:
+def _should_notify(balance) -> bool:
     threshold = _balance_threshold()
     logging.info("检查电费余额，低于 %s 元时将发送通知", threshold)
-    return balance < threshold
+    try:
+        return float(balance) < threshold
+    except (TypeError, ValueError):
+        logging.warning("余额值无效: %r，跳过本次提醒", balance)
+        return False
 
 
 def _format_user_label(user_id, user_name: str = "") -> str:
@@ -35,6 +44,7 @@ def _format_user_label(user_id, user_name: str = "") -> str:
 
 def create_balance_notifier():
     """按 PUSH_TYPE 创建余额不足通知器，供 REST/MQTT 推送共用。"""
+    _ensure_env_loaded()
     push_type = os.getenv("PUSH_TYPE", "none").strip().lower()
     mapping = {
         "pushplus": PushplusNotify,
@@ -43,7 +53,11 @@ def create_balance_notifier():
         "bark": BarkNotify,
     }
     cls = mapping.get(push_type)
-    return cls() if cls else None
+    if cls is None:
+        logging.info("PUSH_TYPE=%s，未启用余额通知器", push_type)
+        return None
+    logging.info("余额通知器: %s", cls.__name__)
+    return cls()
 
 
 def _current_month_prefix() -> str:
@@ -168,6 +182,40 @@ def _push_timeout() -> int:
         return 10
 
 
+def _post_urlpush(title: str, content: str, extra: dict | None = None) -> bool:
+    """通用 URL 推送（WXPush /wxsend、n8n 等）：POST JSON。"""
+    url = os.getenv("PUSH_URL", "").strip()
+    token = os.getenv("PUSH_TOKEN", "").strip()
+    if not url:
+        logging.warning("PUSH_URL 未配置")
+        return False
+    if not token:
+        logging.warning("PUSH_TOKEN 未配置")
+        return False
+
+    payload = {"title": title, "content": content}
+    if extra:
+        payload.update(extra)
+
+    try:
+        resp = requests.post(
+            url,
+            headers={
+                "Authorization": token,
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=_push_timeout(),
+        )
+    except Exception as exc:
+        logging.warning("URL 推送异常: %s", exc)
+        return False
+
+    if resp.status_code != 200:
+        logging.warning("URL 推送 HTTP 失败: %s %s", resp.status_code, resp.text[:200])
+        return False
+    return True
+
 class PushplusNotify(typ.NamedTuple):
     """PushPlus 余额不足提醒（支持多 token、模板/话题可配）。"""
 
@@ -226,54 +274,22 @@ class UrlPushNotify(typ.NamedTuple):
         if not _should_notify(balance):
             return False
 
-        url = os.getenv("PUSH_URL", "").strip()
-        token = os.getenv("PUSH_TOKEN", "").strip()
-        if not url:
-            logging.warning("PUSH_URL 未配置")
-            return False
-        if not token:
-            logging.warning("PUSH_TOKEN 未配置")
-            return False
-
         label = _format_user_label(user_id, user_name)
         threshold = _balance_threshold()
-        title = "电费余额不足提醒"
-        content = (
+        ok = _post_urlpush(
+            "电费余额不足提醒",
             f"用户 {label} 当前余额 {balance} 元，"
-            f"低于提醒阈值 {threshold} 元，请及时充值。"
+            f"低于提醒阈值 {threshold} 元，请及时充值。",
+            {
+                "user_id": str(user_id),
+                "user_name": user_name or "",
+                "balance": balance,
+                "threshold": threshold,
+            },
         )
-
-        payload = {
-            # WXPush 真正使用的字段
-            "title": title,
-            "content": content,
-            # 以下字段 WXPush 会忽略，保留是为了兼容 n8n 等其他下游
-            "user_id": str(user_id),
-            "user_name": user_name or "",
-            "balance": balance,
-            "threshold": threshold,
-        }
-
-        try:
-            resp = requests.post(
-                url,
-                headers={
-                    "Authorization": token,
-                    "Content-Type": "application/json",
-                },
-                json=payload,
-                timeout=_push_timeout(),
-            )
-        except Exception as exc:
-            logging.warning("URL 推送异常: %s", exc)
-            return False
-
-        if resp.status_code != 200:
-            logging.warning("URL 推送 HTTP 失败: %s %s", resp.status_code, resp.text[:200])
-            return False
-
-        logging.info("已发送 URL 余额提醒: %s 余额=%s", label, balance)
-        return True
+        if ok:
+            logging.info("已发送 URL 余额提醒: %s 余额=%s", label, balance)
+        return ok
 
 class WeworkNotify(typ.NamedTuple):
     """企业微信群机器人 webhook 余额提醒。"""
@@ -577,25 +593,56 @@ class BarkSummaryNotify(typ.NamedTuple):
         return ok
 
 
+class UrlPushSummaryNotify(typ.NamedTuple):
+    """URL 推送户号数据汇总（拉取成功后）。"""
+
+    def __call__(self, records: list) -> bool:
+        if not records:
+            return False
+        body = "\n".join(_iter_summary_lines(records, rich=False)).strip()
+        ok = _post_urlpush("国家电网数据同步完成", body)
+        if ok:
+            logging.info("已发送 URL 数据汇总，共 %s 个户号", len(records))
+        return ok
+
 def push_fetch_summary(records: list) -> bool:
-    """拉取成功后按 PUSH_TYPE 推送汇总（wework / bark 可分别开关）。"""
+    """拉取成功后按 PUSH_TYPE 推送汇总（wework / bark / urlpush 可分别开关）。"""
     if not records:
         return False
+    _ensure_env_loaded()
     push_type = os.getenv("PUSH_TYPE", "none").strip().lower()
+
     if push_type == "wework":
         if not _env_truthy("WEWORK_PUSH_SUMMARY", "true"):
+            logging.info("WEWORK_PUSH_SUMMARY 已关闭，跳过汇总推送")
             return False
         if not os.getenv("WEWORK_WEBHOOK_URL", "").strip():
             logging.warning("WEWORK_WEBHOOK_URL 未配置，跳过汇总推送")
             return False
         return WeworkSummaryNotify()(records)
+
     if push_type == "bark":
         if not _env_truthy("BARK_PUSH_SUMMARY", "true"):
+            logging.info("BARK_PUSH_SUMMARY 已关闭，跳过汇总推送")
             return False
         if not _bark_endpoints():
             logging.warning("BARK_KEY 未配置，跳过汇总推送")
             return False
         return BarkSummaryNotify()(records)
+
+    if push_type == "urlpush":
+        if not _env_truthy("URLPUSH_PUSH_SUMMARY", "true"):
+            logging.info("URLPUSH_PUSH_SUMMARY 已关闭，跳过汇总推送")
+            return False
+        if not os.getenv("PUSH_URL", "").strip():
+            logging.warning("PUSH_URL 未配置，跳过汇总推送")
+            return False
+        if not os.getenv("PUSH_TOKEN", "").strip():
+            logging.warning("PUSH_TOKEN 未配置，跳过汇总推送")
+            return False
+        return UrlPushSummaryNotify()(records)
+
+    logging.info("PUSH_TYPE=%s 未实现汇总推送，跳过", push_type)
     return False
 
 
@@ -707,9 +754,9 @@ def push_fetch_fail_alert(payload: dict) -> bool:
     webhook = os.getenv("WEWORK_WEBHOOK_URL", "").strip()
     push_type = os.getenv("PUSH_TYPE", "none").strip().lower()
     bark_ready = push_type == "bark" and bool(_bark_endpoints())
-
-    if not webhook and not bark_ready:
-        logging.info("未配置 WEWORK_WEBHOOK_URL / Bark，跳过抓取失败告警")
+    url_ready = push_type == "urlpush" and bool(os.getenv("PUSH_URL", "").strip())
+    if not webhook and not bark_ready and not url_ready:
+        logging.info("未配置 WEWORK_WEBHOOK_URL / Bark / PUSH_URL，跳过抓取失败告警")
         return False
 
     streak = payload.get("streak") or 0
@@ -757,6 +804,12 @@ def push_fetch_fail_alert(payload: dict) -> bool:
         if _post_bark(title, body):
             logging.info("已推送抓取失败告警到 Bark（连续 %s 天）", streak)
             ok = True
+
+    if url_ready:
+        title, body = _format_fail_alert_plain(payload)
+        if _post_urlpush(title, body):
+            logging.info("已推送抓取失败告警到 URL（连续 %s 天）", streak)
+            ok = True
     return ok
 
 
@@ -771,15 +824,15 @@ def _push_bark_login_text(reason: str, tip: str = "") -> bool:
     )
     return _post_bark("国家电网登录提醒", body)
 
-
 def push_login_need_scan(reason: str = "", tip: str = "正在获取登录二维码，稍后将推送图片") -> bool:
     """在拿到二维码图片之前先发文字提醒，避免取图失败时完全无通知。"""
     _ensure_env_loaded()
     wework = os.getenv("WEWORK_WEBHOOK_URL", "").strip()
     push_type = os.getenv("PUSH_TYPE", "none").strip().lower()
     bark_ready = push_type == "bark" and bool(_bark_endpoints())
+    url_ready = push_type == "urlpush" and bool(os.getenv("PUSH_URL", "").strip())
 
-    if not wework and not bark_ready:
+    if not wework and not bark_ready and not url_ready:
         logging.info("未配置扫码文字推送渠道，跳过提醒")
         return False
 
@@ -788,6 +841,7 @@ def push_login_need_scan(reason: str = "", tip: str = "正在获取登录二维�
         if _push_wework_login_text(wework, reason, tip=tip):
             logging.info("已推送扫码登录文字提醒到企业微信")
             ok = True
+
     if bark_ready:
         bark_tip = tip
         if "图片" in tip and not os.getenv("PUSH_QRCODE_URL", "").strip():
@@ -795,6 +849,19 @@ def push_login_need_scan(reason: str = "", tip: str = "正在获取登录二维�
         if _push_bark_login_text(reason, tip=bark_tip):
             logging.info("已推送扫码登录文字提醒到 Bark")
             ok = True
+
+    if url_ready:
+        scene = reason.strip() or "扫码登录"
+        url_tip = tip
+        if "图片" in url_tip and not os.getenv("PUSH_QRCODE_URL", "").strip():
+            url_tip = "请打开 Web 控制台查看登录二维码"
+        body = f"场景：{scene}\n请使用国网 App 扫描二维码完成登录"
+        if url_tip:
+            body += f"\n{url_tip}"
+        if _post_urlpush("国家电网登录提醒", body):
+            logging.info("已推送扫码登录文字提醒到 URL")
+            ok = True
+
     return ok
 
 
@@ -829,8 +896,20 @@ def push_login_qrcode(qrcode: bytes, reason: str = "", with_text: bool = True) -
             ok = True
         return ok
 
+    if push_type == "urlpush":
+        ok = False
+        if with_text:
+            scene = reason.strip() or "扫码登录"
+            body = f"场景：{scene}\n二维码已生成，请打开 Web 控制台扫码登录"
+            ok = _post_urlpush("国家电网登录提醒", body) or ok
+        # WXPush /wxsend 只收 JSON 文本；要推图片仍需额外配置 PUSH_QRCODE_URL
+        if qrcode_url and UrlLoginQrCodeNotify()(qrcode):
+            ok = True
+        return ok
+
     if qrcode_url:
         return UrlLoginQrCodeNotify()(qrcode)
+
     if wework:
         ok = False
         if with_text:
@@ -840,6 +919,6 @@ def push_login_qrcode(qrcode: bytes, reason: str = "", with_text: bool = True) -
         return ok
 
     logging.info(
-        "未配置二维码推送渠道 (wework / bark+PUSH_QRCODE_URL / PUSH_QRCODE_URL)"
+        "未配置二维码推送渠道 (wework / bark+PUSH_QRCODE_URL / PUSH_QRCODE_URL / urlpush+PUSH_QRCODE_URL)"
     )
     return False
