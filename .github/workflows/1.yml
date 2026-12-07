@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Restore data dir
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6.1.0
         with:
           path: data
           key: sgcc-data-${{ github.run_id }}
@@ -74,7 +74,7 @@ jobs:
       # 每次 run_id 唯一，必定会真正保存最新登录态
       - name: Save data dir
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@6.1.0
         with:
           path: data
           key: sgcc-data-${{ github.run_id }}
