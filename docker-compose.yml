@@ -27,4 +27,5 @@ services:
       - ./scripts/notify.py:/app/scripts/notify.py
       - ./scripts/data_fetcher.py:/app/scripts/data_fetcher.py
       - ./scripts/env_manager.py:/app/scripts/env_manager.py
+      - ./scripts/main.py:/app/scripts/main.py
     init: true
