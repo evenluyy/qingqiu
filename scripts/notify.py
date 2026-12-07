@@ -257,7 +257,7 @@ class PushplusNotify(typ.NamedTuple):
                     data = resp.json() if resp.content else {}
                     if data.get("code", 200) in (200, 0) or "code" not in data:
                         any_ok = True
-                        logging.info("已发送 PushPlus 余额提醒: %s 余额=%s", label, balance)
+                        logging.info("已发送 PushPlus 余额提醒")
                     else:
                         logging.warning("PushPlus 返回错误: %s", data)
                 else:
@@ -278,8 +278,8 @@ class UrlPushNotify(typ.NamedTuple):
         threshold = _balance_threshold()
         ok = _post_urlpush(
             "电费余额不足提醒",
-            f"用户 {label} 当前余额 {balance} 元，"
-            f"低于提醒阈值 {threshold} 元，请及时充值。",
+            f"用户余额 {balance} 元，"
+            f"低于提醒，请及时充值。",
             {
                 "user_id": str(user_id),
                 "user_name": user_name or "",
@@ -288,7 +288,7 @@ class UrlPushNotify(typ.NamedTuple):
             },
         )
         if ok:
-            logging.info("已发送 URL 余额提醒: %s 余额=%s", label, balance)
+            logging.info("已发送 URL 余额提醒")
         return ok
 
 class WeworkNotify(typ.NamedTuple):
@@ -331,7 +331,7 @@ class WeworkNotify(typ.NamedTuple):
         payload = _wework_payload(_msg_format(), markdown=content, markdown_v2=content_v2, text=content_text)
         ok = _post_wework(webhook, payload)
         if ok:
-            logging.info("已发送企业微信余额提醒: %s 余额=%s", label, balance)
+            logging.info("已发送企业微信余额提醒")
         return ok
 
 
@@ -439,7 +439,7 @@ class BarkNotify(typ.NamedTuple):
         )
         ok = _post_bark(title, body)
         if ok:
-            logging.info("已发送 Bark 余额提醒: %s 余额=%s", label, balance)
+            logging.info("已发送 Bark 余额提醒")
         return ok
 
 
@@ -631,7 +631,7 @@ def push_fetch_summary(records: list) -> bool:
         return BarkSummaryNotify()(records)
 
     if push_type == "urlpush":
-        if not _env_truthy("URLPUSH_PUSH_SUMMARY", "true"):
+        if not _env_truthy("URLPUSH_PUSH_SUMMARY", "false"):
             logging.info("URLPUSH_PUSH_SUMMARY 已关闭，跳过汇总推送")
             return False
         if not os.getenv("PUSH_URL", "").strip():
