@@ -3,7 +3,7 @@ name: SGCC Electricity Daily
 on:
   schedule:
     # UTC 00:10 = 北京时间 08:10
-    - cron: '10 0 * * *'
+    - cron: '10 04 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -15,20 +15,20 @@ permissions:
 
 jobs:
   fetch:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    # 比任务上限多留出收尾时间；真正的 30 分钟限制在下面的 step 里
     timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
+        uses: actions/checkout@v7
+      
       - name: Restore data dir
         uses: actions/cache/restore@v4
         with:
           path: data
           key: sgcc-data-${{ github.run_id }}
           restore-keys: sgcc-data-
-
       - name: Write .env from secret
         env:
           SGCC_ENV: ${{ secrets.SGCC_ENV }}
@@ -42,45 +42,32 @@ jobs:
           chmod 600 .env
           test -s .env
 
-      - name: Pull and start
+      - name: Pull image
+        run: docker compose pull --quiet
+
+      - name: Run daily job
+        # 外层兜底：万一 timeout 本身没生效，GitHub 在 32 分钟强杀本 step
+        timeout-minutes: 15
         run: |
-          docker compose pull --quiet
-          docker compose up -d
-          docker compose ps
+          set -uo pipefail
+          log=/tmp/sgcc-daily.log
+          # 30 分钟硬上限：到点先 SIGTERM，宽限 60s 后 SIGKILL
+          timeout -k 60s 13m docker compose run --rm -T sgcc_electricity_app 2>&1 | tee "$log"
+          rc=${PIPESTATUS[0]}
 
-      - name: Wait for the daily job to finish
-        run: |
-          # 把你实际日志里"任务成功"的那句话填进来
-          OK_RE='今日同步成功|浏览器已关闭|推送成功'
-          ERR_RE='Traceback|登录失败|获取数据失败|ERROR'
-          for i in $(seq 1 60); do
-            logs=$(docker compose logs --no-color 2>&1 || true)
-            if echo "$logs" | grep -Eq "$ERR_RE"; then
-              echo "$logs" | tail -80
-              echo "::error::任务执行出错"
-              exit 1
-            fi
-            if echo "$logs" | grep -Eq "$OK_RE"; then
-              echo "任务已完成"
-              exit 0
-            fi
-            if [ "$(docker inspect -f '{{.State.Running}}' sgcc_electricity)" != "true" ]; then
-              echo "::error::容器已退出"
-              docker compose logs --tail=80
-              exit 1
-            fi
-            sleep 20
-          done
-          echo "::warning::20 分钟未检测到完成标记，请人工看日志"
-          docker compose logs --tail=80
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::error::任务超过 30 分钟未结束，已强制终止"
+            echo "----- 超时前最后 50 行日志 -----"
+            tail -50 "$log"
+            # 不管容器什么状态，直接清掉
+            docker compose down --remove-orphans --timeout 10 || true
+            exit 1
+          fi
 
-      - name: Dump logs
+          exit "$rc"
+      - name: Fix data dir permissions
         if: always()
-        run: docker compose logs --no-color --tail=200
-
-      - name: Down
-        if: always()
-        run: docker compose down
+        run: sudo chown -R "$(id -u):$(id -g)" data
 
       - name: Save data dir
         if: always()
@@ -88,3 +75,7 @@ jobs:
         with:
           path: data
           key: sgcc-data-${{ github.run_id }}
+      - name: Cleanup
+        if: always()
+        # run 会顺手拉起 depends_on 的依赖容器，这里统一清掉
+        run: docker compose down --remove-orphans --timeout 10 || true
