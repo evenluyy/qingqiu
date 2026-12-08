@@ -20,12 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Restore data dir
-        uses: actions/cache/restore@v6
-        with:
-          path: data
-          key: sgcc-data-${{ github.run_id }}
-          restore-keys: sgcc-data-
+      
 
       - name: Write .env from secret
         env:
@@ -62,18 +57,6 @@ jobs:
         if: always()
         run: docker compose down --remove-orphans --timeout 10 || true
 
-      # 容器以 root 写 data/，必须改回 runner 用户所有权
-      - name: Fix data dir permissions
-        if: always()
-        run: |
-          if [ -d data ]; then
-            sudo chown -R "$(id -u):$(id -g)" data
-          fi
+    
 
-      # 每次 run_id 唯一，必定会真正保存最新登录态
-      - name: Save data dir
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: data
-          key: sgcc-data-${{ github.run_id }}
+      
