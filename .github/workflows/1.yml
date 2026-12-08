@@ -73,7 +73,7 @@ jobs:
       # 每次 run_id 唯一，必定会真正保存最新登录态
       - name: Save data dir
         if: always()
-        uses: actions/cache/save@6
+        uses: actions/cache/save@v6
         with:
           path: data
           key: sgcc-data-${{ github.run_id }}
