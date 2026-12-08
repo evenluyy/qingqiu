@@ -1,8 +1,8 @@
 name: SGCC Electricity Daily
 
 on:
-  schedule:
-    - cron: '10 04 * * *'   # 按你的实际时间需求调整
+  #schedule:
+  #  - cron: '10 04 * * *'
   workflow_dispatch:
 
 concurrency:
