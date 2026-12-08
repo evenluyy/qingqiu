@@ -9,8 +9,7 @@ concurrency:
   group: sgcc-daily
   cancel-in-progress: false
 
-permissions:
-  contents: read
+
 
 jobs:
   fetch:
