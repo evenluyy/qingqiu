@@ -14,6 +14,13 @@ try:
 except Exception:  # pragma: no cover - depends on optional runtime package
     cv2 = None
 
+"""Reusable image-based captcha solvers.
+
+This module intentionally avoids 95598- or Tencent-specific DOM logic.
+It only deals with image capture/cropping and point-click image matching
+so it can be reused by other integrations.
+"""
+
 
 def capture_element_image(driver, element, scroll_to_center: bool = True) -> bytes:
     if scroll_to_center:
@@ -474,8 +481,8 @@ class PointClickImageSolver:
         ranked.sort(key=lambda item: item[0], reverse=True)
         solutions = []
         for score_sum, chosen in ranked[:3]:
-            average_score = score_sum / len(chosen)
-            min_score = min(score for score, _box in chosen)
+            average_score = score_sum / len(chosen) if chosen else 0.0
+            min_score = min(score for score, _box in chosen) if chosen else 0.0
             if average_score < 0.62:
                 continue
             if min_score < 0.45:
@@ -553,7 +560,8 @@ class PointClickImageSolver:
         for box in matched:
             center_x = (box[0] + box[2]) / 2 - candidate_box[0]
             center_y = (box[1] + box[3]) / 2 - candidate_box[1]
-            points.append((center_x, center_y))
+            # 修复：OCR 纯路径输出三元组 (x, y, score)，避免 tencent.py 解包报错
+            points.append((center_x, center_y, 0.5))
         return points
 
     @staticmethod
@@ -1040,7 +1048,8 @@ class PointClickImageSolver:
             len(target_boxes),
             len(candidates),
         )
-        if not target_boxes or len(candidates) < len(target_boxes):
+        # 新增：候选框数量保护，避免太少漏检或太多噪声导致分数全低
+        if not target_boxes:
             diagnostics["rejection_reason"] = "insufficient_objects"
             self.last_diagnostics = diagnostics
             logging.warning(
@@ -1052,6 +1061,22 @@ class PointClickImageSolver:
             if ocr_solutions:
                 diagnostics["accepted"] = True
                 diagnostics["rejection_reason"] = "ocr_fallback"
+                diagnostics["solutions"] = ocr_solutions
+                self.last_diagnostics = diagnostics
+                return ocr_solutions
+            return []
+        if len(candidates) < len(target_boxes) or len(candidates) > 60:
+            diagnostics["rejection_reason"] = "candidate_count_abnormal"
+            self.last_diagnostics = diagnostics
+            logging.warning(
+                "点选识别候选数异常: 目标=%s, 候选=%s，跳过本地匹配，直接走 OCR 兜底",
+                len(target_boxes),
+                len(candidates),
+            )
+            ocr_solutions = self._ocr_fallback_solutions(answer_image, bg_image)
+            if ocr_solutions:
+                diagnostics["accepted"] = True
+                diagnostics["rejection_reason"] = "ocr_fallback_candidate_abnormal"
                 diagnostics["solutions"] = ocr_solutions
                 self.last_diagnostics = diagnostics
                 return ocr_solutions
