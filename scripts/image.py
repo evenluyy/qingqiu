@@ -1256,11 +1256,11 @@ class PointClickImageSolver:
 
         # 新增：即使有解，若最佳解的最低点分过低（弱解），也尝试 OCR 兜底
         best_solution = solutions[0] if solutions else None
-        weak_solution = bool(best_solution) and min(s for s, _b in best_solution[1]) < 0.45
+        weak_solution = bool(best_solution) and min(p[2] for p in best_solution[1]) < 0.45
         if (not solutions or weak_solution) and diagnostics["rejection_reason"] != "ocr_fallback_weak_local":
             ocr_solutions = self._ocr_fallback_solutions(answer_image, bg_image)
             if ocr_solutions:
-                ocr_best_avg = max(s for s, _p in ocr_solutions) if ocr_solutions else 0.0
+                ocr_best_avg = max(avg for avg, _pts in ocr_solutions) if ocr_solutions else 0.0
                 local_best_avg = solutions[0][0] if solutions else 0.0
                 if not solutions or ocr_best_avg > local_best_avg:
                     diagnostics["accepted"] = True
