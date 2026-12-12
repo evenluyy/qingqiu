@@ -28,4 +28,5 @@ services:
       - ./scripts/data_fetcher.py:/app/scripts/data_fetcher.py
       - ./scripts/env_manager.py:/app/scripts/env_manager.py
       - ./scripts/main.py:/app/scripts/main.py
+      - ./scripts/image.py:/app/scripts/captcha_solver/image.py
     init: true
