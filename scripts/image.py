@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+import time
 from collections import Counter
 from copy import deepcopy
 from functools import lru_cache
@@ -46,6 +47,7 @@ def capture_element_image(driver, element, scroll_to_center: bool = True) -> byt
     cropped = screenshot.crop((left, top, right, bottom))
     buffer = BytesIO()
     cropped.save(buffer, format="PNG")
+    time.sleep(1.5)
     return buffer.getvalue()
 
 
