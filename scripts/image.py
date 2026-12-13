@@ -30,6 +30,8 @@ def capture_element_image(driver, element, scroll_to_center: bool = True) -> byt
             element,
         )
 
+    time.sleep(1.5)
+
     screenshot = Image.open(BytesIO(driver.get_screenshot_as_png())).convert("RGB")
     dpr = float(driver.execute_script("return window.devicePixelRatio || 1;") or 1)
     scroll_x = float(driver.execute_script("return window.pageXOffset || 0;") or 0)
