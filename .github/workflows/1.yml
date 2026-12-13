@@ -9,7 +9,8 @@ concurrency:
   group: sgcc-daily
   cancel-in-progress: false
 
-
+permissions:
+  contents: write
 
 jobs:
   fetch:
@@ -19,8 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      
+        with:
+          fetch-depth: 0
 
       - name: Write .env from secret
         env:
@@ -42,6 +43,9 @@ jobs:
         run: |
           set -uo pipefail
           log=/tmp/sgcc-daily.log
+          # 运行前先清空旧文件，保证只保留本次运行产生的文件
+          rm -rf data/pages data/errors
+          mkdir -p data/pages data/errors
           timeout -k 60s 13m docker compose run --rm -T sgcc_electricity_app 2>&1 | tee "$log"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
@@ -52,11 +56,28 @@ jobs:
           fi
           exit "$rc"
 
-      # 先清容器，避免 Save 打包时 data/ 仍在写入
+      # 先清容器，避免打包时 data/ 仍在写入
       - name: Cleanup
         if: always()
         run: docker compose down --remove-orphans --timeout 10 || true
 
-    
+      # 上传 data/pages、data/errors 到仓库，只保留本次运行文件
+      - name: Publish pages & errors to repo
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      
+          # 只暂存这两个目录
+          git add -A data/pages data/errors
+
+          if git diff --cached --quiet; then
+            echo "没有需要提交的变更"
+            exit 0
+          fi
+
+          git commit -m "chore(sgcc): update pages/errors $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+          git push
+
+      # 如果你的 .env 不想被提交，确保 .gitignore 里包含 .env
