@@ -132,6 +132,20 @@ class PointClickImageSolver:
         return (gray < threshold) & (channel_max < min(160, threshold + 45)) & (chroma < 58)
 
     @staticmethod
+    def deep_dark_mask(image: Image.Image, threshold: int = 60, chroma_limit: int = 70) -> np.ndarray:
+        """Mask for synthetic pure-black glyph strokes.
+
+        Point-click icons are drawn in near-neutral black, while AI backgrounds
+        often contain large dark shadows.  A strict luminance + chroma cut keeps
+        the thin glyph strokes and rejects most of the background, which avoids
+        glyphs being merged into huge connected components and dropped.
+        """
+        rgb = np.array(image.convert("RGB"))
+        gray = np.array(image.convert("L"))
+        chroma = rgb.max(axis=2) - rgb.min(axis=2)
+        return (gray < threshold) & (chroma < chroma_limit)
+
+    @staticmethod
     def dilate_mask(mask: np.ndarray, radius: int = 1, iterations: int = 1) -> np.ndarray:
         if mask.size == 0 or radius <= 0 or iterations <= 0:
             return mask
@@ -171,8 +185,23 @@ class PointClickImageSolver:
 
     @staticmethod
     def connected_boxes(mask: np.ndarray, min_area: int = 100, connectivity: int = 8):
-        height, width = mask.shape
-        seen = np.zeros_like(mask, dtype=bool)
+        """Return connected components as (left, top, right, bottom, area)."""
+        if mask.size == 0:
+            return []
+        mask_bool = mask.astype(bool)
+        if cv2 is not None:
+            labels_count, _labels, stats, _centroids = cv2.connectedComponentsWithStats(
+                mask_bool.astype(np.uint8), connectivity if connectivity in (4, 8) else 8
+            )
+            boxes = []
+            for index in range(1, labels_count):
+                left, top, width, height, area = [int(v) for v in stats[index]]
+                if area >= min_area:
+                    boxes.append((left, top, left + width, top + height, area))
+            return boxes
+
+        height, width = mask_bool.shape
+        seen = np.zeros_like(mask_bool, dtype=bool)
         boxes = []
         if connectivity == 8:
             neighbors = (
@@ -189,7 +218,7 @@ class PointClickImageSolver:
             neighbors = ((1, 0), (-1, 0), (0, 1), (0, -1))
         for y in range(height):
             for x in range(width):
-                if seen[y, x] or not mask[y, x]:
+                if seen[y, x] or not mask_bool[y, x]:
                     continue
                 stack = [(x, y)]
                 seen[y, x] = True
@@ -201,7 +230,7 @@ class PointClickImageSolver:
                     ys.append(cy)
                     for dx, dy in neighbors:
                         nx, ny = cx + dx, cy + dy
-                        if 0 <= nx < width and 0 <= ny < height and mask[ny, nx] and not seen[ny, nx]:
+                        if 0 <= nx < width and 0 <= ny < height and mask_bool[ny, nx] and not seen[ny, nx]:
                             seen[ny, nx] = True
                             stack.append((nx, ny))
                 area = len(xs)
@@ -601,7 +630,87 @@ class PointClickImageSolver:
             return bg_image, 0
         return bg_image.crop((0, top, width, min(bottom, height))), top
 
-    def find_click_candidates(self, bg_image: Image.Image, y_min: float = 0.0, y_max: float | None = None):
+    @staticmethod
+    def _box_iou(first, second) -> float:
+        ix1, iy1 = max(first[0], second[0]), max(first[1], second[1])
+        ix2, iy2 = min(first[2], second[2]), min(first[3], second[3])
+        inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+        area_first = max((first[2] - first[0]) * (first[3] - first[1]), 1)
+        area_second = max((second[2] - second[0]) * (second[3] - second[1]), 1)
+        return inter / max(area_first + area_second - inter, 1)
+
+    @staticmethod
+    def _box_containment(first, second) -> float:
+        ix1, iy1 = max(first[0], second[0]), max(first[1], second[1])
+        ix2, iy2 = min(first[2], second[2]), min(first[3], second[3])
+        inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+        smaller = min(
+            (first[2] - first[0]) * (first[3] - first[1]),
+            (second[2] - second[0]) * (second[3] - second[1]),
+        )
+        return inter / max(smaller, 1)
+
+    def _dedupe_candidate_boxes(self, boxes, iou_limit: float = 0.45, containment_limit: float = 0.7):
+        ordered = sorted(
+            boxes,
+            key=lambda box: (box[4], (box[2] - box[0]) * (box[3] - box[1])),
+            reverse=True,
+        )
+        kept = []
+        for box in ordered:
+            if any(
+                self._box_iou(box, existing) > iou_limit
+                or self._box_containment(box, existing) > containment_limit
+                for existing in kept
+            ):
+                continue
+            kept.append(box)
+        return kept
+
+    def _find_deep_candidates(self, bg_image: Image.Image, y_min: float, y_max):
+        """Extract near-black neutral glyph strokes, then merge split fragments."""
+        raw_boxes = []
+        for threshold in (28, 38):
+            mask = self.deep_dark_mask(bg_image, threshold).astype(np.uint8)
+            if cv2 is not None:
+                mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+            else:
+                mask = self.close_mask(mask.astype(bool), radius=1).astype(np.uint8)
+            for box in self.connected_boxes(mask, min_area=45, connectivity=8):
+                left, top, right, bottom, area = box
+                width = right - left
+                height = bottom - top
+                if not (8 <= width <= 150 and 8 <= height <= 150):
+                    continue
+                if width * height > 12000:
+                    continue
+                fill_ratio = area / max(width * height, 1)
+                if not (0.04 <= fill_ratio <= 0.88):
+                    continue
+                center_y = (top + bottom) / 2
+                if center_y < y_min:
+                    continue
+                if y_max is not None and center_y > y_max:
+                    continue
+                raw_boxes.append(box)
+
+        unique_boxes = self._dedupe_candidate_boxes(raw_boxes, iou_limit=0.45, containment_limit=0.7)
+        merged = list(unique_boxes)
+        for index, first in enumerate(unique_boxes):
+            for second in unique_boxes[index + 1 :]:
+                if not self.boxes_overlap_or_close(first, second, gap=5):
+                    continue
+                union = self.union_box((first, second))
+                width = union[2] - union[0]
+                height = union[3] - union[1]
+                if 10 <= width <= 150 and 10 <= height <= 150 and width * height <= 12000:
+                    merged.append(union)
+        final = self._dedupe_candidate_boxes(merged, iou_limit=0.55, containment_limit=0.8)
+        final.sort(key=lambda box: (box[1], box[0]))
+        return final
+
+    def _find_legacy_candidates(self, bg_image: Image.Image, y_min: float, y_max):
+        """Fallback for images whose glyphs are not pure black."""
         raw_boxes = []
         for threshold in (80, 100, 120, 140):
             mask = self.dark_mask(bg_image, threshold)
@@ -625,7 +734,6 @@ class PointClickImageSolver:
                         continue
                     raw_boxes.append((left, top, right, bottom, original_area))
 
-        # 新增：用 Canny 边缘密度过滤背景纹理噪声候选
         gray = np.array(bg_image.convert("L"))
         filtered = []
         for box in raw_boxes:
@@ -636,17 +744,44 @@ class PointClickImageSolver:
             if cv2 is not None:
                 edges = cv2.Canny(crop, 50, 150)
                 edge_density = float((edges > 0).mean())
-                # 边缘密度太低（纯色块）或太高（噪点纹理）都剔除
                 if not (0.03 <= edge_density <= 0.45):
                     continue
             filtered.append(box)
-        raw_boxes = filtered
-
-        unique_boxes = self.deduplicate_boxes(raw_boxes, tolerance=4)
+        unique_boxes = self._dedupe_candidate_boxes(filtered, iou_limit=0.45, containment_limit=0.7)
         merged_boxes = self.merge_nearby_candidate_boxes(unique_boxes, bg_image.width, bg_image.height)
-        # Keep both raw glyph boxes and conservative unions. Raw boxes are better
-        # for glyphs near wheat/texture; unions rescue icons split into strokes.
-        return self.deduplicate_boxes(unique_boxes + merged_boxes, tolerance=6)
+        return self._dedupe_candidate_boxes(unique_boxes + merged_boxes, iou_limit=0.55, containment_limit=0.8)
+
+    def find_click_candidates(
+        self,
+        bg_image: Image.Image,
+        y_min: float = 0.0,
+        y_max: float | None = None,
+        min_candidates: int = 3,
+        max_candidates: int = 40,
+    ):
+        """Find clickable glyph candidates.
+
+        Primary path uses a strict near-black neutral mask so thin glyph strokes
+        are not glued to large dark background shadows.  Legacy multi-threshold
+        detection is only used as a fallback when too few candidates are found.
+        """
+        candidates = self._find_deep_candidates(bg_image, y_min, y_max)
+        if len(candidates) < max(1, int(min_candidates)):
+            legacy = self._find_legacy_candidates(bg_image, y_min, y_max)
+            candidates = self._dedupe_candidate_boxes(
+                candidates + legacy, iou_limit=0.55, containment_limit=0.8
+            )
+        if len(candidates) > max_candidates:
+            candidates = sorted(
+                candidates,
+                key=lambda box: (
+                    min(box[4], 4000),
+                    box[4] / max((box[2] - box[0]) * (box[3] - box[1]), 1),
+                ),
+                reverse=True,
+            )[:max_candidates]
+        candidates.sort(key=lambda box: (box[1], box[0]))
+        return candidates
 
     @staticmethod
     def boxes_overlap_or_close(first, second, gap: int = 8) -> bool:
@@ -961,6 +1096,80 @@ class PointClickImageSolver:
         candidates.sort(key=lambda item: item[0], reverse=True)
         return candidates[:top_n]
 
+    @staticmethod
+    def aspect_ratio_score(target_box, candidate_box) -> float:
+        target_ratio = (target_box[2] - target_box[0]) / max(target_box[3] - target_box[1], 1)
+        candidate_ratio = (candidate_box[2] - candidate_box[0]) / max(candidate_box[3] - candidate_box[1], 1)
+        return float(min(target_ratio, candidate_ratio) / max(target_ratio, candidate_ratio, 1e-6))
+
+    def candidate_glyph_mask(self, candidate_image: Image.Image) -> np.ndarray:
+        """Isolate the glyph inside a candidate crop."""
+        deep = self.deep_dark_mask(candidate_image, threshold=60, chroma_limit=70)
+        if int(deep.sum()) >= 20:
+            return deep
+        return self.dark_mask(candidate_image, 105)
+
+    def chamfer_match_score(self, target_mask: np.ndarray, candidate_mask: np.ndarray, tau: float = 2.2) -> float:
+        """Symmetric chamfer distance between normalized stroke masks.
+
+        Unlike raw IoU, chamfer distance tolerates slight stroke-width and
+        anti-aliasing differences, which is important for thin line-art icons.
+        """
+        if target_mask.size == 0 or candidate_mask.size == 0 or not target_mask.any() or not candidate_mask.any():
+            return 0.0
+        target = self.normalize_mask(target_mask, size=112)
+        candidate = self.normalize_mask(candidate_mask, size=112)
+        if cv2 is None:
+            return self.score_soft_mask_match(target_mask, candidate_mask)
+        dt_target = cv2.distanceTransform((~target).astype(np.uint8), cv2.DIST_L2, 3)
+        candidate_image = Image.fromarray((candidate.astype(np.uint8) * 255), mode="L")
+        best = 0.0
+        for angle in self.ROTATION_ANGLES:
+            rotated = np.array(
+                candidate_image.rotate(
+                    angle,
+                    expand=False,
+                    resample=Image.Resampling.NEAREST,
+                    fillcolor=0,
+                )
+            ) > 128
+            if not rotated.any():
+                continue
+            dt_candidate = cv2.distanceTransform((~rotated).astype(np.uint8), cv2.DIST_L2, 3)
+            forward = float(dt_target[rotated].mean())
+            backward = float(dt_candidate[target].mean())
+            distance = (forward + backward) / 2.0
+            best = max(best, float(np.exp(-distance / tau)))
+        return best
+
+    @staticmethod
+    def _normalized_hole_count(mask: np.ndarray, size: int = 112, min_area: int = 6) -> int:
+        if mask.size == 0 or not mask.any() or cv2 is None:
+            return 0
+        normalized = PointClickImageSolver.normalize_mask(mask, size=size)
+        contours, hierarchy = cv2.findContours(
+            normalized.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE
+        )
+        if hierarchy is None:
+            return 0
+        holes = 0
+        for index, contour in enumerate(contours):
+            if hierarchy[0][index][3] != -1 and cv2.contourArea(contour) >= min_area:
+                holes += 1
+        return holes
+
+    def topology_match_score(self, target_mask: np.ndarray, candidate_mask: np.ndarray) -> float:
+        target_holes = self._normalized_hole_count(target_mask)
+        candidate_holes = self._normalized_hole_count(candidate_mask)
+        diff = abs(target_holes - candidate_holes)
+        if diff == 0:
+            return 1.0
+        if diff == 1:
+            return 0.55
+        if diff == 2:
+            return 0.25
+        return 0.0
+
     def combined_match_score(
         self,
         target_image: Image.Image,
@@ -970,37 +1179,15 @@ class PointClickImageSolver:
         target_box: tuple,
         candidate_box: tuple,
     ) -> float:
-        icon_score = self.score_icon_match(target_mask, candidate_mask)
+        chamfer_score = self.chamfer_match_score(target_mask, candidate_mask)
         soft_score = self.score_soft_mask_match(target_mask, candidate_mask)
-        shape_score = self.score_shape_match(target_mask, candidate_mask)
-        visual_score = self.score_visual_match(target_image, candidate_image)
-        edge_score = self.score_edge_match(target_image, candidate_image)
-        target_width = target_box[2] - target_box[0]
-        target_height = target_box[3] - target_box[1]
-        candidate_width = candidate_box[2] - candidate_box[0]
-        candidate_height = candidate_box[3] - candidate_box[1]
-        width_ratio = min(target_width, candidate_width) / max(target_width, candidate_width, 1)
-        height_ratio = min(target_height, candidate_height) / max(target_height, candidate_height, 1)
-        size_score = (width_ratio + height_ratio) / 2.0
-        orb_score = self.orb_feature_score(target_image, candidate_image)
-        if min(target_width, target_height) >= self.COMPLEX_ICON_SIZE_THRESHOLD:
-            return (
-                (soft_score * 0.26)
-                + (visual_score * 0.12)
-                + (icon_score * 0.08)
-                + (shape_score * 0.16)
-                + (edge_score * 0.14)
-                + (orb_score * 0.14)
-                + (size_score * 0.10)
-            )
-        return (
-            (soft_score * 0.28)
-            + (visual_score * 0.12)
-            + (icon_score * 0.18)
-            + (shape_score * 0.10)
-            + (edge_score * 0.12)
-            + (orb_score * 0.12)
-            + (size_score * 0.08)
+        topology_score = self.topology_match_score(target_mask, candidate_mask)
+        aspect_score = self.aspect_ratio_score(target_box, candidate_box)
+        return float(
+            (chamfer_score * 0.70)
+            + (topology_score * 0.10)
+            + (aspect_score * 0.10)
+            + (soft_score * 0.10)
         )
 
     def ocr_match_adjustment(self, ocr, target_token: str, candidate_image: Image.Image) -> float:
@@ -1013,23 +1200,29 @@ class PointClickImageSolver:
             normalized = self.normalize_ocr_token(token)
             candidate_aliases.update(self.token_aliases(normalized))
         if target_aliases & candidate_aliases:
-            return 0.28 + (0.08 * min(confidence, 1.0))
+            return 0.06 + (0.04 * min(confidence, 1.0))
         if any(self.is_digit_like_token(self.normalize_ocr_token(token)) for token in all_tokens or {candidate_token}):
-            return -0.14
-        return -0.04
+            return -0.08
+        return -0.02
 
     def ranked_solutions_from_images(
         self,
         answer_image: Image.Image,
         bg_image: Image.Image,
         limit: int = 3,
-        min_average_score: float = 0.42,
-        min_point_score: float = 0.20,
-        min_score_gap: float = 0.005,
+        min_average_score: float = 0.50,
+        min_point_score: float = 0.38,
+        min_score_gap: float = 0.02,
+        min_assignment_margin: float = 0.02,
     ):
         target_boxes = self.segment_answer_icons(answer_image)
         candidate_y_min = float(os.getenv("CAPTCHA_CANDIDATE_MIN_Y", "8"))
-        candidates = self.find_click_candidates(bg_image, y_min=candidate_y_min)
+        candidates = self.find_click_candidates(
+            bg_image,
+            y_min=candidate_y_min,
+            min_candidates=max(3, len(target_boxes)),
+            max_candidates=40,
+        )
         diagnostics = {
             "answer_size": [answer_image.width, answer_image.height],
             "background_size": [bg_image.width, bg_image.height],
@@ -1041,6 +1234,7 @@ class PointClickImageSolver:
                 "min_average_score": min_average_score,
                 "min_point_score": min_point_score,
                 "min_score_gap": min_score_gap,
+                "min_assignment_margin": min_assignment_margin,
             },
             "top_matches": [],
             "solutions": [],
@@ -1097,7 +1291,7 @@ class PointClickImageSolver:
             for candidate_box in candidates:
                 candidate = self.expand_box(candidate_box, 4, bg_image.width, bg_image.height)
                 candidate_image = bg_image.crop(candidate[:4])
-                candidate_mask = self.dark_mask(candidate_image, 105)
+                candidate_mask = self.candidate_glyph_mask(candidate_image)
                 scores.append(
                     (
                         float(self.combined_match_score(
@@ -1110,15 +1304,6 @@ class PointClickImageSolver:
                         ))
                         + self.ocr_match_adjustment(ocr, target_token, candidate_image),
                         candidate_box,
-                    )
-                )
-            for dense_score, dense_box in self.dense_template_matches(target_mask, bg_image):
-                dense = self.expand_box(dense_box, 4, bg_image.width, bg_image.height)
-                dense_image = bg_image.crop(dense[:4])
-                scores.append(
-                    (
-                        float(dense_score) + self.ocr_match_adjustment(ocr, target_token, dense_image),
-                        dense_box,
                     )
                 )
             top_matches.append(sorted(scores, key=lambda item: item[0], reverse=True)[:10])
@@ -1185,6 +1370,26 @@ class PointClickImageSolver:
             return []
 
         ranked.sort(key=lambda item: item[0], reverse=True)
+        best_total = ranked[0][0]
+        second_total = ranked[1][0] if len(ranked) > 1 else 0.0
+        assignment_margin = best_total - second_total
+        diagnostics["assignment_margin"] = round(float(assignment_margin), 6)
+        if assignment_margin < min_assignment_margin:
+            diagnostics["rejection_reason"] = "ambiguous_assignment"
+            self.last_diagnostics = diagnostics
+            logging.info(
+                "Rejected point-click assignment: margin=%.3f below threshold %.3f",
+                assignment_margin,
+                min_assignment_margin,
+            )
+            ocr_solutions = self._ocr_fallback_solutions(answer_image, bg_image)
+            if ocr_solutions:
+                diagnostics["accepted"] = True
+                diagnostics["rejection_reason"] = "ocr_fallback_ambiguous_assignment"
+                diagnostics["solutions"] = ocr_solutions
+                self.last_diagnostics = diagnostics
+                return ocr_solutions
+            return []
         solutions = []
         rejected_solutions = []
         for score_sum, chosen in ranked[:limit]:
@@ -1257,21 +1462,6 @@ class PointClickImageSolver:
             )
         diagnostics["rejected_solutions"] = rejected_solutions
         diagnostics["accepted"] = bool(solutions)
-
-        # 新增：即使有解，若最佳解的最低点分过低（弱解），也尝试 OCR 兜底
-        best_solution = solutions[0] if solutions else None
-        weak_solution = bool(best_solution) and min(p[2] for p in best_solution[1]) < 0.45
-        if (not solutions or weak_solution) and diagnostics["rejection_reason"] != "ocr_fallback_weak_local":
-            ocr_solutions = self._ocr_fallback_solutions(answer_image, bg_image)
-            if ocr_solutions:
-                ocr_best_avg = max(avg for avg, _pts in ocr_solutions) if ocr_solutions else 0.0
-                local_best_avg = solutions[0][0] if solutions else 0.0
-                if not solutions or ocr_best_avg > local_best_avg:
-                    diagnostics["accepted"] = True
-                    diagnostics["rejection_reason"] = "ocr_fallback_weak_local"
-                    diagnostics["solutions"] = ocr_solutions
-                    self.last_diagnostics = diagnostics
-                    return ocr_solutions
 
         if not solutions and diagnostics["rejection_reason"] is None:
             diagnostics["rejection_reason"] = "all_solutions_below_threshold"
