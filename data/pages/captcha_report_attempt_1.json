@@ -8,42 +8,42 @@
     472
   ],
   "target_count": 3,
-  "candidate_count": 65,
+  "candidate_count": 12,
   "targets": [
     {
       "left": 24,
       "top": 8,
-      "right": 47,
-      "bottom": 42,
-      "width": 23,
-      "height": 34,
-      "area": 256,
-      "center": [
-        35.5,
-        25.0
-      ]
-    },
-    {
-      "left": 74,
-      "top": 8,
-      "right": 96,
+      "right": 46,
       "bottom": 42,
       "width": 22,
       "height": 34,
-      "area": 369,
+      "area": 368,
       "center": [
-        85.0,
+        35.0,
         25.0
       ]
     },
     {
-      "left": 123,
-      "top": 8,
-      "right": 147,
-      "bottom": 42,
-      "width": 24,
-      "height": 34,
-      "area": 325,
+      "left": 64,
+      "top": 3,
+      "right": 106,
+      "bottom": 46,
+      "width": 42,
+      "height": 43,
+      "area": 927,
+      "center": [
+        85.0,
+        24.5
+      ]
+    },
+    {
+      "left": 114,
+      "top": 4,
+      "right": 156,
+      "bottom": 46,
+      "width": 42,
+      "height": 42,
+      "area": 962,
       "center": [
         135.0,
         25.0
@@ -52,848 +52,159 @@
   ],
   "candidates": [
     {
-      "left": 76,
-      "top": 0,
-      "right": 160,
-      "bottom": 81,
-      "width": 84,
-      "height": 81,
-      "area": 3464,
+      "left": 158,
+      "top": 79,
+      "right": 235,
+      "bottom": 156,
+      "width": 77,
+      "height": 77,
+      "area": 1674,
       "center": [
-        118.0,
-        40.5
+        196.5,
+        117.5
       ]
     },
     {
-      "left": 392,
-      "top": 0,
-      "right": 471,
-      "bottom": 133,
-      "width": 79,
-      "height": 133,
-      "area": 3424,
-      "center": [
-        431.5,
-        66.5
-      ]
-    },
-    {
-      "left": 99,
-      "top": 22,
-      "right": 137,
-      "bottom": 64,
-      "width": 38,
-      "height": 42,
-      "area": 746,
-      "center": [
-        118.0,
-        43.0
-      ]
-    },
-    {
-      "left": 216,
-      "top": 59,
-      "right": 304,
-      "bottom": 165,
-      "width": 88,
-      "height": 106,
-      "area": 990,
-      "center": [
-        260.0,
-        112.0
-      ]
-    },
-    {
-      "left": 241,
-      "top": 63,
-      "right": 300,
-      "bottom": 126,
-      "width": 59,
-      "height": 63,
-      "area": 397,
-      "center": [
-        270.5,
-        94.5
-      ]
-    },
-    {
-      "left": 241,
-      "top": 63,
-      "right": 289,
-      "bottom": 116,
-      "width": 48,
-      "height": 53,
-      "area": 289,
-      "center": [
-        265.0,
-        89.5
-      ]
-    },
-    {
-      "left": 571,
-      "top": 84,
-      "right": 617,
-      "bottom": 149,
-      "width": 46,
-      "height": 65,
-      "area": 657,
-      "center": [
-        594.0,
-        116.5
-      ]
-    },
-    {
-      "left": 220,
-      "top": 135,
-      "right": 254,
-      "bottom": 161,
-      "width": 34,
-      "height": 26,
-      "area": 130,
-      "center": [
-        237.0,
-        148.0
-      ]
-    },
-    {
-      "left": 230,
-      "top": 155,
-      "right": 284,
-      "bottom": 202,
-      "width": 54,
-      "height": 47,
-      "area": 189,
-      "center": [
-        257.0,
-        178.5
-      ]
-    },
-    {
-      "left": 234,
-      "top": 159,
-      "right": 256,
-      "bottom": 189,
-      "width": 22,
-      "height": 30,
-      "area": 92,
-      "center": [
-        245.0,
-        174.0
-      ]
-    },
-    {
-      "left": 300,
-      "top": 162,
-      "right": 428,
-      "bottom": 248,
-      "width": 128,
-      "height": 86,
-      "area": 1848,
-      "center": [
-        364.0,
-        205.0
-      ]
-    },
-    {
-      "left": 456,
-      "top": 162,
-      "right": 478,
-      "bottom": 203,
-      "width": 22,
-      "height": 41,
-      "area": 155,
-      "center": [
-        467.0,
-        182.5
-      ]
-    },
-    {
-      "left": 339,
-      "top": 166,
-      "right": 355,
-      "bottom": 192,
-      "width": 16,
-      "height": 26,
-      "area": 66,
-      "center": [
-        347.0,
-        179.0
-      ]
-    },
-    {
-      "left": 460,
-      "top": 166,
-      "right": 474,
-      "bottom": 180,
-      "width": 14,
-      "height": 14,
-      "area": 79,
-      "center": [
-        467.0,
-        173.0
-      ]
-    },
-    {
-      "left": 358,
-      "top": 169,
-      "right": 377,
-      "bottom": 221,
-      "width": 19,
-      "height": 52,
-      "area": 317,
-      "center": [
-        367.5,
-        195.0
-      ]
-    },
-    {
-      "left": 359,
-      "top": 171,
-      "right": 369,
-      "bottom": 209,
-      "width": 10,
-      "height": 38,
-      "area": 147,
-      "center": [
-        364.0,
-        190.0
-      ]
-    },
-    {
-      "left": 330,
-      "top": 173,
-      "right": 340,
-      "bottom": 201,
-      "width": 10,
-      "height": 28,
-      "area": 115,
-      "center": [
-        335.0,
-        187.0
-      ]
-    },
-    {
-      "left": 265,
-      "top": 175,
-      "right": 280,
-      "bottom": 198,
-      "width": 15,
-      "height": 23,
-      "area": 97,
-      "center": [
-        272.5,
-        186.5
-      ]
-    },
-    {
-      "left": 461,
-      "top": 181,
-      "right": 472,
-      "bottom": 199,
-      "width": 11,
-      "height": 18,
-      "area": 76,
-      "center": [
-        466.5,
-        190.0
-      ]
-    },
-    {
-      "left": 382,
-      "top": 198,
-      "right": 424,
-      "bottom": 241,
-      "width": 42,
-      "height": 43,
-      "area": 525,
-      "center": [
-        403.0,
-        219.5
-      ]
-    },
-    {
-      "left": 304,
-      "top": 200,
-      "right": 348,
-      "bottom": 244,
-      "width": 44,
-      "height": 44,
-      "area": 544,
-      "center": [
-        326.0,
-        222.0
-      ]
-    },
-    {
-      "left": 346,
-      "top": 201,
-      "right": 361,
-      "bottom": 224,
-      "width": 15,
-      "height": 23,
-      "area": 134,
-      "center": [
-        353.5,
-        212.5
-      ]
-    },
-    {
-      "left": 227,
-      "top": 221,
-      "right": 258,
-      "bottom": 278,
-      "width": 31,
-      "height": 57,
-      "area": 314,
-      "center": [
-        242.5,
-        249.5
-      ]
-    },
-    {
-      "left": 280,
-      "top": 231,
-      "right": 386,
-      "bottom": 291,
-      "width": 106,
-      "height": 60,
-      "area": 454,
-      "center": [
-        333.0,
-        261.0
-      ]
-    },
-    {
-      "left": 291,
-      "top": 235,
-      "right": 311,
-      "bottom": 245,
-      "width": 20,
-      "height": 10,
-      "area": 37,
-      "center": [
-        301.0,
-        240.0
-      ]
-    },
-    {
-      "left": 436,
-      "top": 241,
-      "right": 542,
-      "bottom": 341,
-      "width": 106,
-      "height": 100,
-      "area": 2078,
-      "center": [
-        489.0,
-        291.0
-      ]
-    },
-    {
-      "left": 467,
-      "top": 245,
-      "right": 496,
-      "bottom": 283,
-      "width": 29,
-      "height": 38,
-      "area": 396,
-      "center": [
-        481.5,
-        264.0
-      ]
-    },
-    {
-      "left": 0,
-      "top": 246,
-      "right": 79,
-      "bottom": 380,
-      "width": 79,
-      "height": 134,
-      "area": 3105,
-      "center": [
-        39.5,
-        313.0
-      ]
-    },
-    {
-      "left": 284,
-      "top": 247,
-      "right": 324,
-      "bottom": 266,
-      "width": 40,
-      "height": 19,
-      "area": 151,
-      "center": [
-        304.0,
-        256.5
-      ]
-    },
-    {
-      "left": 56,
-      "top": 250,
-      "right": 75,
-      "bottom": 265,
-      "width": 19,
-      "height": 15,
-      "area": 90,
-      "center": [
-        65.5,
-        257.5
-      ]
-    },
-    {
-      "left": 349,
-      "top": 253,
-      "right": 382,
-      "bottom": 287,
-      "width": 33,
-      "height": 34,
-      "area": 149,
-      "center": [
-        365.5,
-        270.0
-      ]
-    },
-    {
-      "left": 0,
-      "top": 257,
-      "right": 12,
-      "bottom": 271,
-      "width": 12,
-      "height": 14,
-      "area": 41,
-      "center": [
-        6.0,
-        264.0
-      ]
-    },
-    {
-      "left": 90,
-      "top": 260,
-      "right": 151,
-      "bottom": 301,
-      "width": 61,
-      "height": 41,
-      "area": 168,
-      "center": [
-        120.5,
-        280.5
-      ]
-    },
-    {
-      "left": 321,
-      "top": 260,
-      "right": 345,
-      "bottom": 272,
-      "width": 24,
-      "height": 12,
-      "area": 117,
-      "center": [
-        333.0,
-        266.0
-      ]
-    },
-    {
-      "left": 122,
-      "top": 264,
-      "right": 147,
-      "bottom": 284,
-      "width": 25,
-      "height": 20,
-      "area": 84,
-      "center": [
-        134.5,
-        274.0
-      ]
-    },
-    {
-      "left": 0,
-      "top": 269,
-      "right": 69,
-      "bottom": 376,
-      "width": 69,
-      "height": 107,
-      "area": 2827,
-      "center": [
-        34.5,
-        322.5
-      ]
-    },
-    {
-      "left": 237,
-      "top": 275,
-      "right": 320,
-      "bottom": 391,
-      "width": 83,
-      "height": 116,
-      "area": 2413,
-      "center": [
-        278.5,
-        333.0
-      ]
-    },
-    {
-      "left": 94,
-      "top": 280,
-      "right": 112,
-      "bottom": 297,
-      "width": 18,
+      "left": 192,
+      "top": 121,
+      "right": 213,
+      "bottom": 138,
+      "width": 21,
       "height": 17,
-      "area": 84,
+      "area": 145,
       "center": [
-        103.0,
-        288.5
+        202.5,
+        129.5
       ]
     },
     {
-      "left": 11,
-      "top": 289,
-      "right": 24,
-      "bottom": 304,
-      "width": 13,
-      "height": 15,
-      "area": 45,
+      "left": 390,
+      "top": 162,
+      "right": 468,
+      "bottom": 238,
+      "width": 78,
+      "height": 76,
+      "area": 1855,
       "center": [
-        17.5,
+        429.0,
+        200.0
+      ]
+    },
+    {
+      "left": 236,
+      "top": 235,
+      "right": 316,
+      "bottom": 321,
+      "width": 80,
+      "height": 86,
+      "area": 4100,
+      "center": [
+        276.0,
+        278.0
+      ]
+    },
+    {
+      "left": 551,
+      "top": 236,
+      "right": 628,
+      "bottom": 314,
+      "width": 77,
+      "height": 78,
+      "area": 2613,
+      "center": [
+        589.5,
+        275.0
+      ]
+    },
+    {
+      "left": 238,
+      "top": 237,
+      "right": 314,
+      "bottom": 314,
+      "width": 76,
+      "height": 77,
+      "area": 1981,
+      "center": [
+        276.0,
+        275.5
+      ]
+    },
+    {
+      "left": 572,
+      "top": 258,
+      "right": 607,
+      "bottom": 298,
+      "width": 35,
+      "height": 40,
+      "area": 691,
+      "center": [
+        589.5,
+        278.0
+      ]
+    },
+    {
+      "left": 407,
+      "top": 276,
+      "right": 438,
+      "bottom": 317,
+      "width": 31,
+      "height": 41,
+      "area": 192,
+      "center": [
+        422.5,
         296.5
       ]
     },
     {
-      "left": 440,
-      "top": 294,
-      "right": 538,
-      "bottom": 337,
-      "width": 98,
-      "height": 43,
-      "area": 1682,
-      "center": [
-        489.0,
-        315.5
-      ]
-    },
-    {
-      "left": 165,
-      "top": 297,
-      "right": 190,
-      "bottom": 327,
-      "width": 25,
-      "height": 30,
-      "area": 88,
-      "center": [
-        177.5,
-        312.0
-      ]
-    },
-    {
-      "left": 49,
-      "top": 307,
-      "right": 146,
-      "bottom": 394,
-      "width": 97,
-      "height": 87,
-      "area": 2022,
-      "center": [
-        97.5,
-        350.5
-      ]
-    },
-    {
-      "left": 75,
-      "top": 311,
-      "right": 142,
-      "bottom": 382,
-      "width": 67,
-      "height": 71,
-      "area": 1289,
-      "center": [
-        108.5,
-        346.5
-      ]
-    },
-    {
-      "left": 99,
-      "top": 324,
-      "right": 140,
-      "bottom": 382,
-      "width": 41,
-      "height": 58,
-      "area": 673,
-      "center": [
-        119.5,
-        353.0
-      ]
-    },
-    {
-      "left": 630,
-      "top": 324,
-      "right": 660,
-      "bottom": 344,
-      "width": 30,
-      "height": 20,
-      "area": 61,
-      "center": [
-        645.0,
-        334.0
-      ]
-    },
-    {
-      "left": 29,
-      "top": 335,
-      "right": 57,
-      "bottom": 361,
-      "width": 28,
-      "height": 26,
-      "area": 63,
-      "center": [
-        43.0,
-        348.0
-      ]
-    },
-    {
-      "left": 184,
-      "top": 338,
-      "right": 204,
-      "bottom": 364,
-      "width": 20,
-      "height": 26,
-      "area": 61,
-      "center": [
-        194.0,
-        351.0
-      ]
-    },
-    {
-      "left": 61,
-      "top": 348,
-      "right": 73,
-      "bottom": 364,
-      "width": 12,
-      "height": 16,
-      "area": 39,
-      "center": [
-        67.0,
-        356.0
-      ]
-    },
-    {
-      "left": 53,
-      "top": 371,
-      "right": 72,
-      "bottom": 390,
-      "width": 19,
-      "height": 19,
-      "area": 60,
-      "center": [
-        62.5,
-        380.5
-      ]
-    },
-    {
-      "left": 308,
-      "top": 375,
-      "right": 360,
-      "bottom": 405,
-      "width": 52,
-      "height": 30,
-      "area": 389,
-      "center": [
-        334.0,
-        390.0
-      ]
-    },
-    {
-      "left": 214,
-      "top": 376,
-      "right": 235,
-      "bottom": 399,
-      "width": 21,
+      "left": 409,
+      "top": 278,
+      "right": 424,
+      "bottom": 301,
+      "width": 15,
       "height": 23,
       "area": 48,
       "center": [
-        224.5,
-        387.5
+        416.5,
+        289.5
       ]
     },
     {
-      "left": 330,
-      "top": 379,
-      "right": 356,
-      "bottom": 400,
-      "width": 26,
-      "height": 21,
-      "area": 188,
-      "center": [
-        343.0,
-        389.5
-      ]
-    },
-    {
-      "left": 341,
-      "top": 381,
-      "right": 354,
-      "bottom": 394,
-      "width": 13,
-      "height": 13,
-      "area": 47,
-      "center": [
-        347.5,
-        387.5
-      ]
-    },
-    {
-      "left": 312,
-      "top": 382,
-      "right": 335,
-      "bottom": 401,
-      "width": 23,
-      "height": 19,
-      "area": 154,
-      "center": [
-        323.5,
-        391.5
-      ]
-    },
-    {
-      "left": 0,
-      "top": 400,
-      "right": 95,
-      "bottom": 469,
-      "width": 95,
-      "height": 69,
-      "area": 6085,
-      "center": [
-        47.5,
-        434.5
-      ]
-    },
-    {
-      "left": 492,
-      "top": 401,
-      "right": 625,
-      "bottom": 447,
-      "width": 133,
-      "height": 46,
-      "area": 667,
-      "center": [
-        558.5,
-        424.0
-      ]
-    },
-    {
-      "left": 0,
-      "top": 404,
-      "right": 86,
-      "bottom": 464,
-      "width": 86,
-      "height": 60,
-      "area": 2773,
-      "center": [
-        43.0,
-        434.0
-      ]
-    },
-    {
-      "left": 496,
-      "top": 405,
-      "right": 600,
-      "bottom": 418,
-      "width": 104,
-      "height": 13,
-      "area": 540,
-      "center": [
-        548.0,
-        411.5
-      ]
-    },
-    {
-      "left": 121,
-      "top": 422,
-      "right": 257,
-      "bottom": 472,
-      "width": 136,
-      "height": 50,
-      "area": 2181,
-      "center": [
-        189.0,
-        447.0
-      ]
-    },
-    {
-      "left": 251,
-      "top": 429,
-      "right": 339,
-      "bottom": 470,
-      "width": 88,
-      "height": 41,
-      "area": 1102,
-      "center": [
-        295.0,
-        449.5
-      ]
-    },
-    {
-      "left": 341,
-      "top": 429,
-      "right": 443,
-      "bottom": 468,
-      "width": 102,
-      "height": 39,
-      "area": 1310,
-      "center": [
-        392.0,
-        448.5
-      ]
-    },
-    {
-      "left": 583,
-      "top": 432,
-      "right": 621,
-      "bottom": 443,
-      "width": 38,
-      "height": 11,
-      "area": 127,
-      "center": [
-        602.0,
-        437.5
-      ]
-    },
-    {
-      "left": 419,
-      "top": 433,
-      "right": 439,
-      "bottom": 457,
-      "width": 20,
-      "height": 24,
-      "area": 171,
-      "center": [
-        429.0,
-        445.0
-      ]
-    },
-    {
-      "left": 345,
-      "top": 434,
-      "right": 408,
-      "bottom": 464,
-      "width": 63,
-      "height": 30,
-      "area": 708,
-      "center": [
-        376.5,
-        449.0
-      ]
-    },
-    {
-      "left": 426,
-      "top": 444,
+      "left": 424,
+      "top": 289,
       "right": 436,
-      "bottom": 456,
-      "width": 10,
-      "height": 12,
-      "area": 37,
+      "bottom": 315,
+      "width": 12,
+      "height": 26,
+      "area": 109,
       "center": [
-        431.0,
-        450.0
+        430.0,
+        302.0
+      ]
+    },
+    {
+      "left": 425,
+      "top": 301,
+      "right": 436,
+      "bottom": 315,
+      "width": 11,
+      "height": 14,
+      "area": 35,
+      "center": [
+        430.5,
+        308.0
+      ]
+    },
+    {
+      "left": 98,
+      "top": 324,
+      "right": 138,
+      "bottom": 382,
+      "width": 40,
+      "height": 58,
+      "area": 709,
+      "center": [
+        118.0,
+        353.0
       ]
     }
   ],
@@ -902,8 +213,598 @@
     "min_point_score": 0.45,
     "min_score_gap": 0.05
   },
-  "top_matches": [],
+  "top_matches": [
+    {
+      "target": {
+        "left": 24,
+        "top": 8,
+        "right": 46,
+        "bottom": 42,
+        "width": 22,
+        "height": 34,
+        "area": 368,
+        "center": [
+          35.0,
+          25.0
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.899211,
+          "candidate": {
+            "left": 98,
+            "top": 324,
+            "right": 138,
+            "bottom": 382,
+            "width": 40,
+            "height": 58,
+            "area": 709,
+            "center": [
+              118.0,
+              353.0
+            ]
+          }
+        },
+        {
+          "score": 0.620687,
+          "candidate": {
+            "left": 551,
+            "top": 236,
+            "right": 628,
+            "bottom": 314,
+            "width": 77,
+            "height": 78,
+            "area": 2613,
+            "center": [
+              589.5,
+              275.0
+            ]
+          }
+        },
+        {
+          "score": 0.620072,
+          "candidate": {
+            "left": 158,
+            "top": 79,
+            "right": 235,
+            "bottom": 156,
+            "width": 77,
+            "height": 77,
+            "area": 1674,
+            "center": [
+              196.5,
+              117.5
+            ]
+          }
+        },
+        {
+          "score": 0.438921,
+          "candidate": {
+            "left": 401,
+            "top": 186,
+            "right": 435,
+            "bottom": 208,
+            "width": 34,
+            "height": 22,
+            "area": 365,
+            "center": [
+              418.0,
+              197.0
+            ]
+          }
+        },
+        {
+          "score": 0.435965,
+          "candidate": {
+            "left": 180,
+            "top": 131,
+            "right": 214,
+            "bottom": 153,
+            "width": 34,
+            "height": 22,
+            "area": 365,
+            "center": [
+              197.0,
+              142.0
+            ]
+          }
+        },
+        {
+          "score": 0.428606,
+          "candidate": {
+            "left": 197,
+            "top": 119,
+            "right": 229,
+            "bottom": 151,
+            "width": 32,
+            "height": 32,
+            "area": 446,
+            "center": [
+              213.0,
+              135.0
+            ]
+          }
+        },
+        {
+          "score": 0.426716,
+          "candidate": {
+            "left": 241,
+            "top": 249,
+            "right": 263,
+            "bottom": 283,
+            "width": 22,
+            "height": 34,
+            "area": 365,
+            "center": [
+              252.0,
+              266.0
+            ]
+          }
+        },
+        {
+          "score": 0.420475,
+          "candidate": {
+            "left": 431,
+            "top": 199,
+            "right": 453,
+            "bottom": 233,
+            "width": 22,
+            "height": 34,
+            "area": 365,
+            "center": [
+              442.0,
+              216.0
+            ]
+          }
+        },
+        {
+          "score": 0.406507,
+          "candidate": {
+            "left": 107,
+            "top": 346,
+            "right": 136,
+            "bottom": 380,
+            "width": 29,
+            "height": 34,
+            "area": 438,
+            "center": [
+              121.5,
+              363.0
+            ]
+          }
+        },
+        {
+          "score": 0.399229,
+          "candidate": {
+            "left": 412,
+            "top": 201,
+            "right": 444,
+            "bottom": 233,
+            "width": 32,
+            "height": 32,
+            "area": 446,
+            "center": [
+              428.0,
+              217.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": {
+        "left": 64,
+        "top": 3,
+        "right": 106,
+        "bottom": 46,
+        "width": 42,
+        "height": 43,
+        "area": 927,
+        "center": [
+          85.0,
+          24.5
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.446391,
+          "candidate": {
+            "left": 88,
+            "top": 332,
+            "right": 131,
+            "bottom": 374,
+            "width": 43,
+            "height": 42,
+            "area": 890,
+            "center": [
+              109.5,
+              353.0
+            ]
+          }
+        },
+        {
+          "score": 0.442502,
+          "candidate": {
+            "left": 105,
+            "top": 332,
+            "right": 148,
+            "bottom": 374,
+            "width": 43,
+            "height": 42,
+            "area": 890,
+            "center": [
+              126.5,
+              353.0
+            ]
+          }
+        },
+        {
+          "score": 0.362877,
+          "candidate": {
+            "left": 232,
+            "top": 269,
+            "right": 275,
+            "bottom": 311,
+            "width": 43,
+            "height": 42,
+            "area": 890,
+            "center": [
+              253.5,
+              290.0
+            ]
+          }
+        },
+        {
+          "score": 0.361999,
+          "candidate": {
+            "left": 165,
+            "top": 93,
+            "right": 207,
+            "bottom": 136,
+            "width": 42,
+            "height": 43,
+            "area": 890,
+            "center": [
+              186.0,
+              114.5
+            ]
+          }
+        },
+        {
+          "score": 0.355698,
+          "candidate": {
+            "left": 409,
+            "top": 185,
+            "right": 461,
+            "bottom": 237,
+            "width": 52,
+            "height": 52,
+            "area": 1067,
+            "center": [
+              435.0,
+              211.0
+            ]
+          }
+        },
+        {
+          "score": 0.351193,
+          "candidate": {
+            "left": 392,
+            "top": 179,
+            "right": 445,
+            "bottom": 232,
+            "width": 53,
+            "height": 53,
+            "area": 1063,
+            "center": [
+              418.5,
+              205.5
+            ]
+          }
+        },
+        {
+          "score": 0.350788,
+          "candidate": {
+            "left": 235,
+            "top": 228,
+            "right": 285,
+            "bottom": 279,
+            "width": 50,
+            "height": 51,
+            "area": 1059,
+            "center": [
+              260.0,
+              253.5
+            ]
+          }
+        },
+        {
+          "score": 0.345198,
+          "candidate": {
+            "left": 409,
+            "top": 278,
+            "right": 424,
+            "bottom": 301,
+            "width": 15,
+            "height": 23,
+            "area": 48,
+            "center": [
+              416.5,
+              289.5
+            ]
+          }
+        },
+        {
+          "score": 0.341836,
+          "candidate": {
+            "left": 238,
+            "top": 237,
+            "right": 314,
+            "bottom": 314,
+            "width": 76,
+            "height": 77,
+            "area": 1981,
+            "center": [
+              276.0,
+              275.5
+            ]
+          }
+        },
+        {
+          "score": 0.341155,
+          "candidate": {
+            "left": 158,
+            "top": 79,
+            "right": 235,
+            "bottom": 156,
+            "width": 77,
+            "height": 77,
+            "area": 1674,
+            "center": [
+              196.5,
+              117.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": {
+        "left": 114,
+        "top": 4,
+        "right": 156,
+        "bottom": 46,
+        "width": 42,
+        "height": 42,
+        "area": 962,
+        "center": [
+          135.0,
+          25.0
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.376065,
+          "candidate": {
+            "left": 89,
+            "top": 337,
+            "right": 137,
+            "bottom": 385,
+            "width": 48,
+            "height": 48,
+            "area": 1062,
+            "center": [
+              113.0,
+              361.0
+            ]
+          }
+        },
+        {
+          "score": 0.375365,
+          "candidate": {
+            "left": 390,
+            "top": 162,
+            "right": 468,
+            "bottom": 238,
+            "width": 78,
+            "height": 76,
+            "area": 1855,
+            "center": [
+              429.0,
+              200.0
+            ]
+          }
+        },
+        {
+          "score": 0.371471,
+          "candidate": {
+            "left": 572,
+            "top": 258,
+            "right": 607,
+            "bottom": 298,
+            "width": 35,
+            "height": 40,
+            "area": 691,
+            "center": [
+              589.5,
+              278.0
+            ]
+          }
+        },
+        {
+          "score": 0.358121,
+          "candidate": {
+            "left": 409,
+            "top": 278,
+            "right": 424,
+            "bottom": 301,
+            "width": 15,
+            "height": 23,
+            "area": 48,
+            "center": [
+              416.5,
+              289.5
+            ]
+          }
+        },
+        {
+          "score": 0.356172,
+          "candidate": {
+            "left": 104,
+            "top": 327,
+            "right": 146,
+            "bottom": 369,
+            "width": 42,
+            "height": 42,
+            "area": 899,
+            "center": [
+              125.0,
+              348.0
+            ]
+          }
+        },
+        {
+          "score": 0.352021,
+          "candidate": {
+            "left": 569,
+            "top": 274,
+            "right": 618,
+            "bottom": 322,
+            "width": 49,
+            "height": 48,
+            "area": 1057,
+            "center": [
+              593.5,
+              298.0
+            ]
+          }
+        },
+        {
+          "score": 0.344443,
+          "candidate": {
+            "left": 238,
+            "top": 237,
+            "right": 314,
+            "bottom": 314,
+            "width": 76,
+            "height": 77,
+            "area": 1981,
+            "center": [
+              276.0,
+              275.5
+            ]
+          }
+        },
+        {
+          "score": 0.33649,
+          "candidate": {
+            "left": 551,
+            "top": 236,
+            "right": 628,
+            "bottom": 314,
+            "width": 77,
+            "height": 78,
+            "area": 2613,
+            "center": [
+              589.5,
+              275.0
+            ]
+          }
+        },
+        {
+          "score": 0.336226,
+          "candidate": {
+            "left": 98,
+            "top": 324,
+            "right": 138,
+            "bottom": 382,
+            "width": 40,
+            "height": 58,
+            "area": 709,
+            "center": [
+              118.0,
+              353.0
+            ]
+          }
+        },
+        {
+          "score": 0.327517,
+          "candidate": {
+            "left": 236,
+            "top": 235,
+            "right": 316,
+            "bottom": 321,
+            "width": 80,
+            "height": 86,
+            "area": 4100,
+            "center": [
+              276.0,
+              278.0
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "solutions": [],
   "accepted": false,
-  "rejection_reason": "candidate_count_abnormal"
+  "rejection_reason": "ambiguous_target",
+  "ambiguous_target": {
+    "index": 2,
+    "best_score": 0.376065,
+    "second_score": 0.375365,
+    "gap": 0.0007
+  },
+  "rejected_solutions": [
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.573889,
+      "min_point_score": 0.376065
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.573656,
+      "min_point_score": 0.375365
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.572593,
+      "min_point_score": 0.376065
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.572359,
+      "min_point_score": 0.375365
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.572358,
+      "min_point_score": 0.371471
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.571061,
+      "min_point_score": 0.371471
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.567908,
+      "min_point_score": 0.358121
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.567258,
+      "min_point_score": 0.356172
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.566612,
+      "min_point_score": 0.358121
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.565962,
+      "min_point_score": 0.356172
+    }
+  ]
 }
