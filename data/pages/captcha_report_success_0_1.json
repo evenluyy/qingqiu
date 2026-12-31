@@ -1,0 +1,508 @@
+{
+  "answer_size": [
+    170,
+    50
+  ],
+  "background_size": [
+    660,
+    472
+  ],
+  "target_count": 3,
+  "candidate_count": 5,
+  "targets": [
+    {
+      "left": 14,
+      "top": 4,
+      "right": 56,
+      "bottom": 46,
+      "width": 42,
+      "height": 42,
+      "area": 961,
+      "center": [
+        35.0,
+        25.0
+      ]
+    },
+    {
+      "left": 74,
+      "top": 8,
+      "right": 97,
+      "bottom": 42,
+      "width": 23,
+      "height": 34,
+      "area": 258,
+      "center": [
+        85.5,
+        25.0
+      ]
+    },
+    {
+      "left": 128,
+      "top": 8,
+      "right": 142,
+      "bottom": 42,
+      "width": 14,
+      "height": 34,
+      "area": 197,
+      "center": [
+        135.0,
+        25.0
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "left": 255,
+      "top": 17,
+      "right": 295,
+      "bottom": 66,
+      "width": 40,
+      "height": 49,
+      "area": 409,
+      "center": [
+        275.0,
+        41.5
+      ]
+    },
+    {
+      "left": 475,
+      "top": 82,
+      "right": 546,
+      "bottom": 153,
+      "width": 71,
+      "height": 71,
+      "area": 1204,
+      "center": [
+        510.5,
+        117.5
+      ]
+    },
+    {
+      "left": 318,
+      "top": 239,
+      "right": 389,
+      "bottom": 310,
+      "width": 71,
+      "height": 71,
+      "area": 1147,
+      "center": [
+        353.5,
+        274.5
+      ]
+    },
+    {
+      "left": 186,
+      "top": 246,
+      "right": 219,
+      "bottom": 299,
+      "width": 33,
+      "height": 53,
+      "area": 453,
+      "center": [
+        202.5,
+        272.5
+      ]
+    },
+    {
+      "left": 164,
+      "top": 400,
+      "right": 235,
+      "bottom": 470,
+      "width": 71,
+      "height": 70,
+      "area": 1784,
+      "center": [
+        199.5,
+        435.0
+      ]
+    }
+  ],
+  "thresholds": {
+    "min_average_score": 0.55,
+    "min_point_score": 0.4,
+    "min_score_gap": 0.02,
+    "min_assignment_margin": 0.02
+  },
+  "top_matches": [
+    {
+      "target": {
+        "left": 14,
+        "top": 4,
+        "right": 56,
+        "bottom": 46,
+        "width": 42,
+        "height": 42,
+        "area": 961,
+        "center": [
+          35.0,
+          25.0
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.675463,
+          "candidate": {
+            "left": 164,
+            "top": 400,
+            "right": 235,
+            "bottom": 470,
+            "width": 71,
+            "height": 70,
+            "area": 1784,
+            "center": [
+              199.5,
+              435.0
+            ]
+          }
+        },
+        {
+          "score": 0.403317,
+          "candidate": {
+            "left": 318,
+            "top": 239,
+            "right": 389,
+            "bottom": 310,
+            "width": 71,
+            "height": 71,
+            "area": 1147,
+            "center": [
+              353.5,
+              274.5
+            ]
+          }
+        },
+        {
+          "score": 0.361801,
+          "candidate": {
+            "left": 475,
+            "top": 82,
+            "right": 546,
+            "bottom": 153,
+            "width": 71,
+            "height": 71,
+            "area": 1204,
+            "center": [
+              510.5,
+              117.5
+            ]
+          }
+        },
+        {
+          "score": 0.144579,
+          "candidate": {
+            "left": 255,
+            "top": 17,
+            "right": 295,
+            "bottom": 66,
+            "width": 40,
+            "height": 49,
+            "area": 409,
+            "center": [
+              275.0,
+              41.5
+            ]
+          }
+        },
+        {
+          "score": 0.137097,
+          "candidate": {
+            "left": 186,
+            "top": 246,
+            "right": 219,
+            "bottom": 299,
+            "width": 33,
+            "height": 53,
+            "area": 453,
+            "center": [
+              202.5,
+              272.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": {
+        "left": 74,
+        "top": 8,
+        "right": 97,
+        "bottom": 42,
+        "width": 23,
+        "height": 34,
+        "area": 258,
+        "center": [
+          85.5,
+          25.0
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.643228,
+          "candidate": {
+            "left": 186,
+            "top": 246,
+            "right": 219,
+            "bottom": 299,
+            "width": 33,
+            "height": 53,
+            "area": 453,
+            "center": [
+              202.5,
+              272.5
+            ]
+          }
+        },
+        {
+          "score": 0.383295,
+          "candidate": {
+            "left": 255,
+            "top": 17,
+            "right": 295,
+            "bottom": 66,
+            "width": 40,
+            "height": 49,
+            "area": 409,
+            "center": [
+              275.0,
+              41.5
+            ]
+          }
+        },
+        {
+          "score": 0.126715,
+          "candidate": {
+            "left": 164,
+            "top": 400,
+            "right": 235,
+            "bottom": 470,
+            "width": 71,
+            "height": 70,
+            "area": 1784,
+            "center": [
+              199.5,
+              435.0
+            ]
+          }
+        },
+        {
+          "score": 0.1015,
+          "candidate": {
+            "left": 475,
+            "top": 82,
+            "right": 546,
+            "bottom": 153,
+            "width": 71,
+            "height": 71,
+            "area": 1204,
+            "center": [
+              510.5,
+              117.5
+            ]
+          }
+        },
+        {
+          "score": 0.087165,
+          "candidate": {
+            "left": 318,
+            "top": 239,
+            "right": 389,
+            "bottom": 310,
+            "width": 71,
+            "height": 71,
+            "area": 1147,
+            "center": [
+              353.5,
+              274.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": {
+        "left": 128,
+        "top": 8,
+        "right": 142,
+        "bottom": 42,
+        "width": 14,
+        "height": 34,
+        "area": 197,
+        "center": [
+          135.0,
+          25.0
+        ]
+      },
+      "matches": [
+        {
+          "score": 0.908922,
+          "candidate": {
+            "left": 255,
+            "top": 17,
+            "right": 295,
+            "bottom": 66,
+            "width": 40,
+            "height": 49,
+            "area": 409,
+            "center": [
+              275.0,
+              41.5
+            ]
+          }
+        },
+        {
+          "score": 0.278751,
+          "candidate": {
+            "left": 186,
+            "top": 246,
+            "right": 219,
+            "bottom": 299,
+            "width": 33,
+            "height": 53,
+            "area": 453,
+            "center": [
+              202.5,
+              272.5
+            ]
+          }
+        },
+        {
+          "score": 0.084158,
+          "candidate": {
+            "left": 164,
+            "top": 400,
+            "right": 235,
+            "bottom": 470,
+            "width": 71,
+            "height": 70,
+            "area": 1784,
+            "center": [
+              199.5,
+              435.0
+            ]
+          }
+        },
+        {
+          "score": 0.058134,
+          "candidate": {
+            "left": 475,
+            "top": 82,
+            "right": 546,
+            "bottom": 153,
+            "width": 71,
+            "height": 71,
+            "area": 1204,
+            "center": [
+              510.5,
+              117.5
+            ]
+          }
+        },
+        {
+          "score": 0.042194,
+          "candidate": {
+            "left": 318,
+            "top": 239,
+            "right": 389,
+            "bottom": 310,
+            "width": 71,
+            "height": 71,
+            "area": 1147,
+            "center": [
+              353.5,
+              274.5
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "solutions": [
+    {
+      "average_score": 0.742538,
+      "min_point_score": 0.643228,
+      "points": [
+        {
+          "x": 199.5,
+          "y": 435.0,
+          "score": 0.675463
+        },
+        {
+          "x": 202.5,
+          "y": 272.5,
+          "score": 0.643228
+        },
+        {
+          "x": 275.0,
+          "y": 41.5,
+          "score": 0.908922
+        }
+      ]
+    },
+    {
+      "average_score": 0.651822,
+      "min_point_score": 0.403317,
+      "points": [
+        {
+          "x": 353.5,
+          "y": 274.5,
+          "score": 0.403317
+        },
+        {
+          "x": 202.5,
+          "y": 272.5,
+          "score": 0.643228
+        },
+        {
+          "x": 275.0,
+          "y": 41.5,
+          "score": 0.908922
+        }
+      ]
+    }
+  ],
+  "accepted": true,
+  "rejection_reason": null,
+  "assignment_margin": 0.272145,
+  "rejected_solutions": [
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.637984,
+      "min_point_score": 0.361801
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.561962,
+      "min_point_score": 0.1015
+    },
+    {
+      "reason": "point_score_below_threshold",
+      "average_score": 0.557183,
+      "min_point_score": 0.087165
+    },
+    {
+      "reason": "average_score_below_threshold",
+      "average_score": 0.479651,
+      "min_point_score": 0.126715
+    },
+    {
+      "reason": "average_score_below_threshold",
+      "average_score": 0.471247,
+      "min_point_score": 0.1015
+    },
+    {
+      "reason": "average_score_below_threshold",
+      "average_score": 0.465813,
+      "min_point_score": 0.126715
+    },
+    {
+      "reason": "average_score_below_threshold",
+      "average_score": 0.458942,
+      "min_point_score": 0.058134
+    },
+    {
+      "reason": "average_score_below_threshold",
+      "average_score": 0.453628,
+      "min_point_score": 0.042194
+    }
+  ]
+}
